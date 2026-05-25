@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Surnoms Fun</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --dark: #2d3436;
+            --light: #f5f6fa;
+            --success: #00b894;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        p {
+            color: #636e72;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 15px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        button:hover {
+            background: #5649d1;
+            transform: scale(1.05);
+        }
+
+        button.secondary {
+            background: #74b9ff;
+        }
+
+        button.secondary:hover {
+            background: #0984e3;
+        }
+
+        button.reset {
+            background: #fd79a8;
+        }
+
+        button.reset:hover {
+            background: #e84393;
+        }
+
+        #resultsContainer {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .result-item {
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f0f8ff;
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 600;
+            min-height: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .result-item.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .emoji {
+            font-size: 20px;
+        }
+
+        .surnom-text {
+            text-align: left;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .copy-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            flex-shrink: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .copy-btn:hover {
+            background: #27ae60;
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: #27ae60;
+        }
+
+        .error-message {
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #ffe5e5;
+            color: #d63031;
+            font-size: 16px;
+            font-weight: 600;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Générateur de Surnoms 🎉</h1>
+        <p>Entrez votre nom et prénom pour découvrir vos surnoms fun !</p>
+
+        <div class="input-group">
+            <input type="text" id="prenom" placeholder="Prénom" required>
+            <input type="text" id="nom" placeholder="Nom" required>
+        </div>
+
+        <div class="button-group">
+            <button onclick="genererSurnoms()">🚀 Générer 3 surnoms</button>
+            <button class="reset" onclick="reinitialiser()">🔄 Réinitialiser</button>
+        </div>
+
+        <div id="resultsContainer"></div>
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        const emojis = ["😎", "🎭", "⚡", "🚀", "👑", "🎪", "🌟", "💫", "✨", "🔥"];
+
+        function genererSurnoms() {
+            const prenom = document.getElementById("prenom").value.trim();
+            const nom = document.getElementById("nom").value.trim();
+            const resultsContainer = document.getElementById("resultsContainer");
+            const messageDiv = document.getElementById("message");
+
+            if (!prenom || !nom) {
+                resultsContainer.innerHTML = '<div class="error-message">⚠️ Veuillez entrer un prénom et un nom !</div>';
+                messageDiv.classList.remove("show");
+                return;
+            }
+
+            // Liste de surnoms possibles
+            const surnoms = [
+                `${prenom} ${nom}`,
+                `${prenom} le/la ${nom}`,
+                `${prenom.charAt(0)}${nom}`,
+                `${nom} ${prenom}`,
+                `${prenom}o${nom.charAt(0)}`,
+                `${prenom} ${nom}y`,
+                `${prenom} ${nom}os`,
+                `${nom} ${prenom}o`,
+                `${prenom} ${nom}ski`,
+                `${prenom} ${nom}ette`,
+                `${prenom} ${nom}ou`,
+                `${prenom} ${nom}ix`,
+                `${prenom} ${nom}ito`,
+                `${prenom} le Grand ${nom}`,
+                `${prenom} la/le ${nom}ique`,
+                `${prenom} ${nom}oune`,
+                `${prenom} ${nom}ard`,
+                `${prenom} ${nom}in`,
+                `${prenom} ${nom}on`,
+                `${nom}${prenom}`,
+                `${prenom} ${nom}inator`,
+                `${prenom} ${nom}ius`,
+                `${nom} le ${prenom}`,
+                `${prenom} ${nom}ique`,
+                `${prenom}${nom}o`
+            ];
+
+            // Générer 3 surnoms aléatoires uniques
+            const surnomsCibles = [];
+            const indicesUtilises = new Set();
+
+            while (surnomsCibles.length < 3) {
+                const index = Math.floor(Math.random() * surnoms.length);
+                if (!indicesUtilises.has(index)) {
+                    indicesUtilises.add(index);
+                    surnomsCibles.push(surnoms[index]);
+                }
+            }
+
+            // Afficher les résultats
+            resultsContainer.innerHTML = "";
+            surnomsCibles.forEach((surnom, index) => {
+                const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+                const resultItem = document.createElement("div");
+                resultItem.className = "result-item";
+                resultItem.innerHTML = `
+                    <div class="result-content">
+                        <span class="emoji">${emoji}</span>
+                        <div class="surnom-text">${surnom}</div>
+                    </div>
+                    <button class="copy-btn" onclick="copierSurnom(this, '${surnom.replace(/'/g, "\\'")}')">📋 Copier</button>
+                `;
+
+                resultsContainer.appendChild(resultItem);
+
+                // Animation décalée pour chaque surnom
+                setTimeout(() => {
+                    resultItem.classList.add("show");
+                }, index * 100);
+            });
+
+            // Message de succès
+            messageDiv.textContent = "✅ Surnoms générés avec succès !";
+            messageDiv.classList.add("show");
+
+            // Disparition du message après 3 secondes
+            setTimeout(() => {
+                messageDiv.classList.remove("show");
+            }, 3000);
+        }
+
+        function copierSurnom(button, surnom) {
+            navigator.clipboard.writeText(surnom).then(() => {
+                const originalText = button.textContent;
+                button.textContent = "✅ Copié !";
+                button.classList.add("copied");
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove("copied");
+                }, 2000);
+            }).catch(() => {
+                alert("Erreur lors de la copie !");
+            });
+        }
+
+        function reinitialiser() {
+            document.getElementById("prenom").value = "";
+            document.getElementById("nom").value = "";
+            document.getElementById("resultsContainer").innerHTML = "";
+            document.getElementById("message").classList.remove("show");
+            document.getElementById("prenom").focus();
+        }
+
+        // Événement Entrée pour générer les surnoms
+        document.getElementById("nom").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                genererSurnoms();
+            }
+        });
+
+        document.getElementById("prenom").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                genererSurnoms();
+            }
+        });
+    </script>
+</body>
+</html>
